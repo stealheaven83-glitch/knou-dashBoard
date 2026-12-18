@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>통계 대시보드 — 매출 · 상품별 · 기간별 KPI</title>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <script src="js/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1 class="page-title">통계 대시보드 — 매출 · 상품별 · 기간별 KPI</h1>
+      </div>
+
+      <!-- ① 조회 조건 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-number">1</span>
+          <span class="card-title">조회 조건</span>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group">
+            <span class="filter-label">조회 단위</span>
+            <div class="filter-tabs" id="filterModeTabs">
+              <button class="filter-tab active" data-mode="monthly">
+                월별
+              </button>
+              <button class="filter-tab" data-mode="range">기간 지정</button>
+            </div>
+          </div>
+
+          <!-- A. 월별 모드 -->
+          <div class="filter-group" id="filterMonthly">
+            <span class="filter-label">조회 월</span>
+            <div class="mp-wrap">
+              <button
+                type="button"
+                class="select-box mp-trigger"
+                id="mpTrigger">
+                2026년 12월
+              </button>
+              <div class="mp-popup" id="mpPopup">
+                <div class="mp-nav">
+                  <button type="button" class="mp-arrow" id="mpPrev">‹</button>
+                  <span class="mp-year" id="mpYear">2026년</span>
+                  <button type="button" class="mp-arrow" id="mpNext">›</button>
+                </div>
+                <div class="mp-grid" id="mpGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. 기간 지정 모드 -->
+          <div class="filter-group" id="filterRange" style="display: none">
+            <span class="filter-label">조회 기간</span>
+            <div class="dr-wrap">
+              <div class="dr-inputs">
+                <button
+                  type="button"
+                  class="select-box dr-btn"
+                  id="drStart"></button>
+                <span class="dr-sep">~</span>
+                <button
+                  type="button"
+                  class="select-box dr-btn"
+                  id="drEnd"></button>
+              </div>
+              <div class="dr-popup" id="drPopup">
+                <div class="dr-nav">
+                  <button type="button" class="mp-arrow" id="drPrev">‹</button>
+                  <span class="dr-title" id="drTitle"></span>
+                  <button type="button" class="mp-arrow" id="drNext">›</button>
+                </div>
+                <div
+                  class="mp-grid dr-month-grid"
+                  id="drMonths"
+                  style="display: none"></div>
+                <div class="dr-weekdays">
+                  <span class="dr-wd dr-sun">일</span>
+                  <span class="dr-wd">월</span>
+                  <span class="dr-wd">화</span>
+                  <span class="dr-wd">수</span>
+                  <span class="dr-wd">목</span>
+                  <span class="dr-wd">금</span>
+                  <span class="dr-wd dr-sat">토</span>
+                </div>
+                <div class="dr-days" id="drDays"></div>
+                <div class="dr-footer">
+                  <span class="dr-info" id="drInfo"></span>
+                  <button type="button" class="dr-apply" id="drApply" disabled>
+                    적용
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">비교</span>
+            <select class="select-box" id="compareSelect">
+              <option selected>선택 안 함</option>
+              <option>전월</option>
+              <option>전년</option>
+            </select>
+          </div>
+
+          <span class="compare-chip" id="compareChip" style="display: none">
+            <span class="compare-chip-label">비교 기간</span>
+            <span class="compare-chip-value" id="compareChipValue"></span>
+          </span>
+
+          <div class="filter-group filter-group--end">
+            <button class="btn-primary">조회</button>
+            <button class="btn-reset" id="btnReset">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              초기화
+            </button>
+          </div>
+
+          <button class="btn-outline">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5">
+              <path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" />
+            </svg>
+            엑셀 다운로드
+          </button>
+        </div>
+        <p class="dr-error" id="drError" style="display: none">
+          조회 기간을 선택해주세요.
+        </p>
+        <div class="filter-help">
+          <span class="icon">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" stroke="#9ca3af" stroke-width="1.2" />
+              <path
+                d="M8 7v4M8 5.5v.01"
+                stroke="#9ca3af"
+                stroke-width="1.2"
+                stroke-linecap="round" />
+            </svg>
+          </span>
+          기본은 월 단위(1일~말일) 조회 · [기간 지정] 선택 시 최대 7일 · [엑셀 다운로드]는 현재 조회 조건(비교 포함) 그대로 저장
+        </div>
+        <div class="filter-meta">
+          <span class="filter-meta-left">
+            <strong>집계 기준</strong> 결제완료일 기준 · 배송비 제외 · 취소 미차감
+          </span>
+          <span class="filter-meta-right">
+            ↻ <strong>데이터 기준</strong> <span id="dataTimestamp">2026.09.01 10:15</span>
+          </span>
+        </div>
+      </div>
+      <div class="card card-empty">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="23" stroke="#e5e7eb" stroke-width="2" />
+          <path
+            d="M24 15v14"
+            stroke="#d1d5db"
+            stroke-width="3"
+            stroke-linecap="round" />
+          <circle cx="24" cy="34" r="2" fill="#d1d5db" />
+        </svg>
+        <p>조회된 데이터가 없습니다.</p>
+      </div>
+      <!-- ② 기간 KPI -->
+      <div class="card">
+        <div class="kpi-header">
+          <div class="card-header">
+            <span class="card-number">2</span>
+            <span class="card-title">기간 KPI</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">기간 매출</div>
+            <div class="kpi-value">12,340,000 <span class="unit">원</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">주문 건수</div>
+            <div class="kpi-value">412 <span class="unit">건</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">
+              객단가 <span class="formula">매출 ÷ 주문 건수</span>
+            </div>
+            <div class="kpi-value">29,951 <span class="unit">원</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 일별 매출 추이 + ④ 카테고리별 -->
+      <div class="grid-2">
+        <!-- ③ 일별 매출 추이 -->
+        <div class="card" data-reveal>
+          <div class="card-header">
+            <span class="card-number">3</span>
+            <span class="card-title">일별 매출 추이</span>
+          </div>
+          <div class="chart-area">
+            <canvas id="chartDaily"></canvas>
+          </div>
+          <span class="chart-subtitle">단위: 원</span>
+        </div>
+
+        <!-- ④ 카테고리별 -->
+        <div class="card" data-reveal>
+          <div class="card-header">
+            <span class="card-number">4</span>
+            <span class="card-title">카테고리별</span>
+          </div>
+          <div class="chart-toggle-wrap">
+            <div class="chart-toggle">
+              <button class="chart-toggle-btn active">판매량</button>
+              <button class="chart-toggle-btn">매출</button>
+            </div>
+          </div>
+          <div class="chart-area">
+            <canvas id="chartCategory"></canvas>
+          </div>
+          <span class="chart-subtitle">판매량 · 단위: 개</span>
+        </div>
+      </div>
+
+      <!-- ⑤ 금액대별 + ⑥ 결제수단별 매출 -->
+      <div class="grid-2">
+        <!-- ⑤ 금액대별 -->
+        <div class="card" data-reveal>
+          <div class="card-header">
+            <span class="card-number">5</span>
+            <span class="card-title">금액대별</span>
+          </div>
+          <div class="chart-toggle-wrap">
+            <div class="chart-toggle">
+              <button class="chart-toggle-btn active">판매량</button>
+              <button class="chart-toggle-btn">매출</button>
+            </div>
+          </div>
+
+          <div class="chart-area">
+            <canvas id="chartPrice"></canvas>
+          </div>
+          <span class="chart-subtitle"
+            >판매량 · 단위: 개 · 상품 판매가 기준</span
+          >
+        </div>
+
+        <!-- ⑥ 결제수단별 매출 -->
+        <div class="card" data-reveal>
+          <div class="card-header">
+            <span class="card-number">6</span>
+            <span class="card-title">결제수단별 매출</span>
+          </div>
+
+          <div class="chart-area">
+            <canvas id="chartPayment"></canvas>
+          </div>
+          <span class="chart-subtitle">단위: 원 (결제 비중)</span>
+        </div>
+      </div>
+
+      <!-- ⑦ 상품별 판매 순위 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-number">7</span>
+          <span class="card-title">상품별 판매 순위</span>
+        </div>
+
+        <div class="rank-table-wrap">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th class="rank-table-th">순위</th>
+                <th class="rank-table-th">상품명</th>
+                <th class="rank-table-th center">카테고리</th>
+                <th class="rank-table-th right">판매량(개)</th>
+                <th class="rank-table-th right">매출(원)</th>
+                <th class="rank-table-th right">매출 비중</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rank">1</td>
+                <td class="name">KNOU 로고 볼펜 세트</td>
+                <td class="category">문구</td>
+                <td class="right">176</td>
+                <td class="right">528,000</td>
+                <td class="right">4.3%</td>
+              </tr>
+              <tr>
+                <td class="rank">2</td>
+                <td class="name">크누 인형 키링</td>
+                <td class="category">악세</td>
+                <td class="right">142</td>
+                <td class="right">1,263,800</td>
+                <td class="right">10.2%</td>
+              </tr>
+              <tr>
+                <td class="rank">3</td>
+                <td class="name">크누 캐릭터 후드 티셔츠</td>
+                <td class="category">의류</td>
+                <td class="right">128</td>
+                <td class="right">4,992,000</td>
+                <td class="right">40.5%</td>
+              </tr>
+              <tr>
+                <td class="rank">4</td>
+                <td class="name">KNOU 스프링 노트</td>
+                <td class="category">문구</td>
+                <td class="right">121</td>
+                <td class="right">544,500</td>
+                <td class="right">4.4%</td>
+              </tr>
+              <tr>
+                <td class="rank">5</td>
+                <td class="name">크누 봉제 인형(중)</td>
+                <td class="category">인형</td>
+                <td class="right">96</td>
+                <td class="right">1,824,000</td>
+                <td class="right">14.8%</td>
+              </tr>
+              <tr>
+                <td class="rank">6</td>
+                <td class="name">KNOU 에코백 (네이비)</td>
+                <td class="category">가방</td>
+                <td class="right">89</td>
+                <td class="right">1,335,000</td>
+                <td class="right">10.8%</td>
+              </tr>
+              <tr>
+                <td class="rank">7</td>
+                <td class="name">크누 스티커 팩 (5종)</td>
+                <td class="category">문구</td>
+                <td class="right">84</td>
+                <td class="right">252,000</td>
+                <td class="right">2.0%</td>
+              </tr>
+              <tr>
+                <td class="rank">8</td>
+                <td class="name">KNOU 텀블러 500ml</td>
+                <td class="category">생활</td>
+                <td class="right">76</td>
+                <td class="right">1,520,000</td>
+                <td class="right">12.3%</td>
+              </tr>
+              <tr>
+                <td class="rank">9</td>
+                <td class="name">크누 미니 파우치</td>
+                <td class="category">가방</td>
+                <td class="right">68</td>
+                <td class="right">612,000</td>
+                <td class="right">5.0%</td>
+              </tr>
+              <tr>
+                <td class="rank">10</td>
+                <td class="name">KNOU 반팔 티셔츠 (화이트)</td>
+                <td class="category">의류</td>
+                <td class="right">62</td>
+                <td class="right">1,550,000</td>
+                <td class="right">12.6%</td>
+              </tr>
+              <tr>
+                <td class="rank">11</td>
+                <td class="name">크누 마스킹 테이프</td>
+                <td class="category">문구</td>
+                <td class="right">58</td>
+                <td class="right">232,000</td>
+                <td class="right">1.9%</td>
+              </tr>
+              <tr>
+                <td class="rank">12</td>
+                <td class="name">KNOU 우산 (자동)</td>
+                <td class="category">생활</td>
+                <td class="right">53</td>
+                <td class="right">795,000</td>
+                <td class="right">6.4%</td>
+              </tr>
+              <tr>
+                <td class="rank">13</td>
+                <td class="name">크누 양말 세트 (3켤레)</td>
+                <td class="category">의류</td>
+                <td class="right">49</td>
+                <td class="right">441,000</td>
+                <td class="right">3.6%</td>
+              </tr>
+              <tr>
+                <td class="rank">14</td>
+                <td class="name">KNOU 클리어 파일 (A4)</td>
+                <td class="category">문구</td>
+                <td class="right">45</td>
+                <td class="right">135,000</td>
+                <td class="right">1.1%</td>
+              </tr>
+              <tr>
+                <td class="rank">15</td>
+                <td class="name">크누 봉제 인형(대)</td>
+                <td class="category">인형</td>
+                <td class="right">41</td>
+                <td class="right">1,230,000</td>
+                <td class="right">10.0%</td>
+              </tr>
+              <tr>
+                <td class="rank">16</td>
+                <td class="name">KNOU 머그컵</td>
+                <td class="category">생활</td>
+                <td class="right">38</td>
+                <td class="right">456,000</td>
+                <td class="right">3.7%</td>
+              </tr>
+              <tr>
+                <td class="rank">17</td>
+                <td class="name">크누 핸드폰 케이스</td>
+                <td class="category">악세</td>
+                <td class="right">35</td>
+                <td class="right">525,000</td>
+                <td class="right">4.3%</td>
+              </tr>
+              <tr>
+                <td class="rank">18</td>
+                <td class="name">KNOU 볼캡 (블랙)</td>
+                <td class="category">의류</td>
+                <td class="right">32</td>
+                <td class="right">640,000</td>
+                <td class="right">5.2%</td>
+              </tr>
+              <tr>
+                <td class="rank">19</td>
+                <td class="name">크누 봉제 인형(소)</td>
+                <td class="category">인형</td>
+                <td class="right">28</td>
+                <td class="right">336,000</td>
+                <td class="right">2.7%</td>
+              </tr>
+              <tr>
+                <td class="rank">20</td>
+                <td class="name">KNOU 메모지 세트</td>
+                <td class="category">문구</td>
+                <td class="right">25</td>
+                <td class="right">100,000</td>
+                <td class="right">0.8%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/charts.js"></script>
+    <script src="js/calendar.js"></script>
+  </body>
+</html>

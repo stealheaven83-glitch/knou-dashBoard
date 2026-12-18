@@ -1,0 +1,41 @@
+/* ── 비교 데이터 없음 전용 스타일 ── */
+
+/* KPI: 전월 데이터 없음 뱃지 */
+.kpi-nodata-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+
+/* 범례: 조회 기간 라벨 */
+.legend-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-right: 4px;
+}
+
+/* 범례: 데이터 없음 텍스트 흐리게 */
+.legend-nodata {
+  color: #9ca3af;
+}
+
+/* KPI 기간 표시 */
+.kpi-period {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 12px 0 16px;
+}
+
+/* 테이블: – 대시 */
+.nodata-dash {
+  color: #9ca3af;
+  font-weight: 400;
+}

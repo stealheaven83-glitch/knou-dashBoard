@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>통계 대시보드 — 매출 · 상품별 · 기간별 KPI</title>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/dashboard-compare.css" />
+    <link rel="stylesheet" href="css/dashboard-nodata.css" />
+    <script src="js/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1 class="page-title">통계 대시보드 — 매출 · 상품별 · 기간별 KPI</h1>
+      </div>
+
+      <!-- ① 조회 조건 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-number">1</span>
+          <span class="card-title">조회 조건</span>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group">
+            <span class="filter-label">조회 단위</span>
+            <div class="filter-tabs" id="filterModeTabs">
+              <button class="filter-tab active" data-mode="monthly">
+                월별
+              </button>
+              <button class="filter-tab" data-mode="range">기간 지정</button>
+            </div>
+          </div>
+
+          <!-- A. 월별 모드 -->
+          <div class="filter-group" id="filterMonthly">
+            <span class="filter-label">조회 월</span>
+            <div class="mp-wrap">
+              <button
+                type="button"
+                class="select-box mp-trigger"
+                id="mpTrigger">
+                2026년 8월
+              </button>
+              <div class="mp-popup" id="mpPopup">
+                <div class="mp-nav">
+                  <button type="button" class="mp-arrow" id="mpPrev">‹</button>
+                  <span class="mp-year" id="mpYear">2026년</span>
+                  <button type="button" class="mp-arrow" id="mpNext">›</button>
+                </div>
+                <div class="mp-grid" id="mpGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. 기간 지정 모드 -->
+          <div class="filter-group" id="filterRange" style="display: none">
+            <span class="filter-label">조회 기간</span>
+            <div class="dr-wrap">
+              <div class="dr-inputs">
+                <button
+                  type="button"
+                  class="select-box dr-btn"
+                  id="drStart"></button>
+                <span class="dr-sep">~</span>
+                <button
+                  type="button"
+                  class="select-box dr-btn"
+                  id="drEnd"></button>
+              </div>
+              <div class="dr-popup" id="drPopup">
+                <div class="dr-nav">
+                  <button type="button" class="mp-arrow" id="drPrev">‹</button>
+                  <span class="dr-title" id="drTitle"></span>
+                  <button type="button" class="mp-arrow" id="drNext">›</button>
+                </div>
+                <div
+                  class="mp-grid dr-month-grid"
+                  id="drMonths"
+                  style="display: none"></div>
+                <div class="dr-weekdays">
+                  <span class="dr-wd dr-sun">일</span>
+                  <span class="dr-wd">월</span>
+                  <span class="dr-wd">화</span>
+                  <span class="dr-wd">수</span>
+                  <span class="dr-wd">목</span>
+                  <span class="dr-wd">금</span>
+                  <span class="dr-wd dr-sat">토</span>
+                </div>
+                <div class="dr-days" id="drDays"></div>
+                <div class="dr-footer">
+                  <span class="dr-info" id="drInfo"></span>
+                  <button type="button" class="dr-apply" id="drApply" disabled>
+                    적용
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">비교</span>
+            <select class="select-box" id="compareSelect">
+              <option>선택 안 함</option>
+              <option selected>전월</option>
+              <option>전년</option>
+            </select>
+          </div>
+
+          <span class="compare-chip" id="compareChip">
+            <span class="compare-chip-label">비교 기간</span>
+            <span class="compare-chip-value" id="compareChipValue"
+              >2026.07.01 ~ 07.31</span
+            >
+          </span>
+
+          <div class="filter-group filter-group--end">
+            <button class="btn-primary">조회</button>
+            <button class="btn-reset" id="btnReset">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              초기화
+            </button>
+          </div>
+
+          <button class="btn-outline">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5">
+              <path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" />
+            </svg>
+            엑셀 다운로드
+          </button>
+        </div>
+        <p class="dr-error" id="drError" style="display: none">
+          조회 기간을 선택해주세요.
+        </p>
+        <div class="filter-help">
+          <span class="icon">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" stroke="#9ca3af" stroke-width="1.2" />
+              <path
+                d="M8 7v4M8 5.5v.01"
+                stroke="#9ca3af"
+                stroke-width="1.2"
+                stroke-linecap="round" />
+            </svg>
+          </span>
+          기본은 월 단위(1일~말일) 조회 · [기간 지정] 선택 시 최대 7일 · [엑셀
+          다운로드]는 현재 조회 조건(비교 포함) 그대로 저장
+        </div>
+        <div class="filter-meta">
+          <span class="filter-meta-left">
+            <strong>집계 기준</strong> 결제완료일 기준 · 배송비 제외 · 취소
+            미차감
+          </span>
+          <span class="filter-meta-right">
+            ↻ <strong>데이터 기준</strong>
+            <span id="dataTimestamp">2026.09.01 10:15</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- ② 기간 KPI (비교 데이터 없음) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-number">2</span>
+          <span class="card-title">기간 KPI</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">기간 매출</div>
+            <div class="kpi-value">8,120,000 <span class="unit">원</span></div>
+            <div class="kpi-change">
+              <span class="kpi-nodata-badge">전월 데이터 없음</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">주문 건수</div>
+            <div class="kpi-value">287 <span class="unit">건</span></div>
+            <div class="kpi-change">
+              <span class="kpi-nodata-badge">전월 데이터 없음</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">
+              객단가 <span class="formula">(매출 ÷ 주문 건수)</span>
+            </div>
+            <div class="kpi-value">28,293 <span class="unit">원</span></div>
+            <div class="kpi-change">
+              <span class="kpi-nodata-badge">전월 데이터 없음</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 일별 매출 추이 + ④ 카테고리별 -->
+      <div class="grid-2">
+        <!-- ③ 일별 매출 추이 -->
+        <div class="card" data-reveal>
+          <div class="card-header">
+            <span class="card-number">3</span>
+            <span class="card-title">일별 매출 추이</span>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"
+              ><span class="legend-line"></span> 2026.08</span
+            >
+            <span class="legend-item legend-nodata"
+              ><span class="legend-line dashed"></span> 전월 데이터 없음</span
+            >
+          </div>
+          <div class="chart-area">
+            <canvas id="chartDaily"></canvas>
+          </div>
+          <span class="chart-subtitle">단위: 원</span>
+        </div>
+
+        <!-- ④ 카테고리별 -->
+        <div class="card" data-reveal>
+          <div class="card-header">
+            <span class="card-number">4</span>
+            <span class="card-title">카테고리별</span>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"
+              ><span class="legend-dot blue"></span> 조회 (2026.08)</span
+            >
+            <span class="legend-item legend-nodata"
+              ><span class="legend-line dashed"></span> 전월 데이터 없음</span
+            >
+          </div>
+          <div class="chart-toggle-wrap">
+            <div class="chart-toggle">
+              <button class="chart-toggle-btn active">판매량</button>
+              <button class="chart-toggle-btn">매출</button>
+            </div>
+          </div>
+          <div class="chart-area">
+            <canvas id="chartCategory"></canvas>
+          </div>
+          <span class="chart-subtitle">판매량 · 단위: 개</span>
+        </div>
+      </div>
+
+      <!-- ⑤ 금액대별 + ⑥ 결제수단별 매출 -->
+      <div class="grid-2">
+        <!-- ⑤ 금액대별 -->
+        <div class="card" data-reveal>
+          <div class="card-header">
+            <span class="card-number">5</span>
+            <span class="card-title">금액대별</span>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"
+              ><span class="legend-dot green"></span> 조회 (2026.08)</span
+            >
+            <span class="legend-item legend-nodata"
+              ><span class="legend-line dashed"></span> 전월 데이터 없음</span
+            >
+          </div>
+          <div class="chart-toggle-wrap">
+            <div class="chart-toggle">
+              <button class="chart-toggle-btn active">판매량</button>
+              <button class="chart-toggle-btn">매출</button>
+            </div>
+          </div>
+          <div class="chart-area">
+            <canvas id="chartPrice"></canvas>
+          </div>
+          <span class="chart-subtitle"
+            >매출 · 단위: 만원 · 상품 판매가 기준</span
+          >
+        </div>
+
+        <!-- ⑥ 결제수단별 매출 -->
+        <div class="card" data-reveal>
+          <div class="card-header">
+            <span class="card-number">6</span>
+            <span class="card-title">결제수단별 매출</span>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"
+              ><span class="legend-dot orange"></span> 조회 (2026.08)</span
+            >
+            <span class="legend-item legend-nodata"
+              ><span class="legend-line dashed"></span> 전월 데이터 없음</span
+            >
+          </div>
+
+          <div class="chart-area">
+            <canvas id="chartPayment"></canvas>
+          </div>
+          <span class="chart-subtitle"
+            >단위: 원 · 결제 비중 = 결제수단 매출 ÷ 전체 매출</span
+          >
+        </div>
+      </div>
+
+      <!-- ⑦ 상품별 판매 순위 (비교 데이터 없음: 전월 열에 – 표시) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-number">7</span>
+          <span class="card-title">상품별 판매 순위</span>
+        </div>
+
+        <div class="rank-table-wrap">
+          <table class="rank-table rank-table--compare">
+            <thead>
+              <tr>
+                <th class="rank-table-th center" style="width: 56px">순위</th>
+                <th class="rank-table-th center" style="width: 64px">변동</th>
+                <th class="rank-table-th">상품명</th>
+                <th class="rank-table-th">카테고리</th>
+                <th class="rank-table-th right">판매량</th>
+                <th class="rank-table-th right">전월 판매량</th>
+                <th class="rank-table-th right">증감률</th>
+                <th class="rank-table-th right">매출(원)</th>
+                <th class="rank-table-th right">전월 매출</th>
+                <th class="rank-table-th right">매출 비중</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rank">1</td>
+                <td class="center"><span class="nodata-dash">–</span></td>
+                <td class="name">KNOU 로고 볼펜 세트</td>
+                <td class="category">문구</td>
+                <td class="right">176</td>
+                <td class="right muted">–</td>
+                <td class="right muted">–</td>
+                <td class="right">528,000</td>
+                <td class="right muted">–</td>
+                <td class="right">6.5%</td>
+              </tr>
+              <tr>
+                <td class="rank">2</td>
+                <td class="center"><span class="nodata-dash">–</span></td>
+                <td class="name">크누 인형 키링</td>
+                <td class="category">악세</td>
+                <td class="right">142</td>
+                <td class="right muted">–</td>
+                <td class="right muted">–</td>
+                <td class="right">1,263,800</td>
+                <td class="right muted">–</td>
+                <td class="right">15.6%</td>
+              </tr>
+              <tr>
+                <td class="rank">3</td>
+                <td class="center"><span class="nodata-dash">–</span></td>
+                <td class="name">크누 캐릭터 후드 티셔츠</td>
+                <td class="category">의류</td>
+                <td class="right">128</td>
+                <td class="right muted">–</td>
+                <td class="right muted">–</td>
+                <td class="right">4,992,000</td>
+                <td class="right muted">–</td>
+                <td class="right">61.5%</td>
+              </tr>
+              <tr>
+                <td class="rank">4</td>
+                <td class="center"><span class="nodata-dash">–</span></td>
+                <td class="name">KNOU 스프링 노트</td>
+                <td class="category">문구</td>
+                <td class="right">121</td>
+                <td class="right muted">–</td>
+                <td class="right muted">–</td>
+                <td class="right">544,500</td>
+                <td class="right muted">–</td>
+                <td class="right">6.7%</td>
+              </tr>
+              <tr>
+                <td class="rank">5</td>
+                <td class="center"><span class="nodata-dash">–</span></td>
+                <td class="name">크누 봉제 인형(중)</td>
+                <td class="category">인형</td>
+                <td class="right">96</td>
+                <td class="right muted">–</td>
+                <td class="right muted">–</td>
+                <td class="right">1,824,000</td>
+                <td class="right muted">–</td>
+                <td class="right">22.5%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="rank-note">
+          옵션 상품은 상품 단위로 합산 · 6~20위는 표 영역 내 세로 스크롤 · 행
+          클릭 → SCR-104 상품 수정 · 비교 기간 데이터가 없어 변동·증감률·전월
+          열은 – 표시
+        </p>
+      </div>
+    </div>
+
+    <script src="js/charts-nodata.js"></script>
+    <script src="js/calendar.js"></script>
+  </body>
+</html>
