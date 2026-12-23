@@ -487,13 +487,13 @@ select.select-box {
 .rank-table thead th {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text);
   padding: 10px 12px;
   text-align: left;
   white-space: nowrap;
-  background: var(--white);
+  background: #f2f7ff;
   border-bottom: none;
-  box-shadow: inset 0 -2px 0 var(--text);
+  box-shadow: inset 0 -1px 0 var(--text);
 }
 
 .rank-table thead th.right {

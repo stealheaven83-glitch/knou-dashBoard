@@ -63,10 +63,14 @@
         filterRange.style.display = "none";
         mpPopup.classList.remove("open");
         clearRangeError();
+        document.getElementById("compareGroup").style.display = "";
+        updateCompareChip();
       } else {
         filterMonthly.style.display = "none";
         filterRange.style.display = "";
         drPopup.classList.remove("open");
+        document.getElementById("compareGroup").style.display = "none";
+        compareChip.style.display = "none";
       }
     });
   });
@@ -343,6 +347,7 @@
       var lastDay = daysIn(ey, em);
       compareChipValue.textContent =
         sy + "." + pad(sm + 1) + ".01 ~ " + pad(em + 1) + "." + pad(lastDay);
+      compareChip.querySelector(".compare-chip-label").style.display = "";
       compareChip.style.display = "";
     } else {
       if (!rangeStart || !rangeEnd) {
@@ -360,7 +365,7 @@
         cEnd = new Date(rangeEnd.getFullYear() - 1, rangeEnd.getMonth(), rangeEnd.getDate());
       }
       compareChipValue.textContent = fmtFull(cStart) + " ~ " + fmtShort(cEnd);
-      compareChip.style.display = "";
+      compareChip.style.display = "none";
     }
   }
 

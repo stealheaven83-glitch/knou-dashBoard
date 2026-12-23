@@ -20,42 +20,62 @@ var toggleData = {
     판매량: {
       data: [486, 212, 138, 305, 174],
       subtitle: "판매량 · 단위: 개",
-      tooltipLabel: function (item) { return "판매량  " + item.raw.toLocaleString() + "개"; },
+      tooltipLabel: function (item) {
+        return "판매량  " + item.raw.toLocaleString() + "개";
+      },
       yTicks: { stepSize: 100, callback: undefined },
       yMax: undefined,
-      barLabel: function (v) { return v.toLocaleString(); },
+      barLabel: function (v) {
+        return v.toLocaleString();
+      },
     },
     매출: {
       data: [1791500, 3390000, 3250000, 1788500, 2120000],
       subtitle: "매출 · 단위: 원",
-      tooltipLabel: function (item) { return "매출  " + item.raw.toLocaleString() + "원"; },
+      tooltipLabel: function (item) {
+        return "매출  " + item.raw.toLocaleString() + "원";
+      },
       yTicks: {
         stepSize: 1000000,
-        callback: function (val) { return val === 0 ? "0" : val / 10000 + "만원"; },
+        callback: function (val) {
+          return val === 0 ? "0" : val / 10000 + "만원";
+        },
       },
       yMax: undefined,
-      barLabel: function (v) { return v.toLocaleString(); },
+      barLabel: function (v) {
+        return v.toLocaleString();
+      },
     },
   },
   chartPrice: {
     판매량: {
       data: [750, 140, 20, 135, 12, 8],
       subtitle: "판매량 · 단위: 개 · 상품 판매가 기준",
-      tooltipLabel: function (item) { return "판매량  " + item.raw.toLocaleString() + "개"; },
+      tooltipLabel: function (item) {
+        return "판매량  " + item.raw.toLocaleString() + "개";
+      },
       yTicks: { callback: undefined },
       yMax: undefined,
-      barLabel: function (v) { return v.toLocaleString(); },
+      barLabel: function (v) {
+        return v.toLocaleString();
+      },
     },
     매출: {
       data: [3750000, 2100000, 500000, 4725000, 540000, 725000],
       subtitle: "매출 · 단위: 원 · 상품 판매가 기준",
-      tooltipLabel: function (item) { return "매출  " + item.raw.toLocaleString() + "원"; },
+      tooltipLabel: function (item) {
+        return "매출  " + item.raw.toLocaleString() + "원";
+      },
       yTicks: {
         stepSize: 1000000,
-        callback: function (val) { return val === 0 ? "0" : val / 10000 + "만원"; },
+        callback: function (val) {
+          return val === 0 ? "0" : val / 10000 + "만원";
+        },
       },
       yMax: undefined,
-      barLabel: function (v) { return v.toLocaleString(); },
+      barLabel: function (v) {
+        return v.toLocaleString();
+      },
     },
   },
 };
@@ -63,13 +83,47 @@ var toggleData = {
 /* ── 차트 생성 함수들 ── */
 var chartBuilders = {
   chartDaily: function (ctx) {
+    var orderCounts = [
+      12, 15, 10, 18, 20, 22, 21, 23,
+      19, 20, 22, 24, 25, 26, 23, 21,
+      27, 28, 30, 26, 24, 28, 32, 22,
+      30, 25, 17, 15, 12, 11, 10,
+    ];
     return new Chart(ctx, {
       type: "line",
       data: {
         labels: [
-          "1","2","3","4","5","6","7","8","9","10",
-          "11","12","13","14","15","16","17","18","19","20",
-          "21","22","23","24","25","26","27","28","29","30","31",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31",
         ],
         datasets: [
           {
@@ -116,7 +170,13 @@ var chartBuilders = {
             ticks: {
               callback: function (val, i) {
                 var day = i + 1;
-                if (day === 1 || day === 8 || day === 15 || day === 22 || day === 31)
+                if (
+                  day === 1 ||
+                  day === 8 ||
+                  day === 15 ||
+                  day === 22 ||
+                  day === 31
+                )
                   return day + "일";
                 return "";
               },
@@ -131,7 +191,7 @@ var chartBuilders = {
               stepSize: 200000,
               callback: function (val) {
                 if (val === 0) return "0";
-                return val / 10000 + "만원";
+                return val / 10000 + "만";
               },
             },
           },
@@ -140,7 +200,12 @@ var chartBuilders = {
           tooltip: {
             callbacks: {
               title: function (items) {
-                return "2026.08." + String(items[0].dataIndex + 1).padStart(2, "0");
+                return (
+                  "2026.08." + String(items[0].dataIndex + 1).padStart(2, "0")
+                );
+              },
+              afterLabel: function (item) {
+                return "주문건수  " + orderCounts[item.dataIndex].toLocaleString() + "건";
               },
               label: function (item) {
                 return "매출  " + item.raw.toLocaleString() + "원";
@@ -220,7 +285,14 @@ var chartBuilders = {
     return new Chart(ctx, {
       type: "bar",
       data: {
-        labels: ["1만원 미만", "1만원대", "2만원대", "3만원대", "4만원대", "5만원 이상"],
+        labels: [
+          "1만원 미만",
+          "1만원대",
+          "2만원대",
+          "3만원대",
+          "4만원대",
+          "5만원 이상",
+        ],
         datasets: [
           {
             data: [750, 140, 20, 135, 12, 8],
@@ -312,7 +384,7 @@ var chartBuilders = {
             ticks: {
               callback: function (val) {
                 if (val === 0) return "0";
-                return val / 10000 + "만원";
+                return val / 10000 + "만";
               },
             },
           },
@@ -364,13 +436,15 @@ var chartBuilders = {
         var canvas = card.querySelector("canvas");
         if (canvas && chartBuilders[canvas.id] && !created[canvas.id]) {
           created[canvas.id] = true;
-          chartInstances[canvas.id] = chartBuilders[canvas.id](canvas.getContext("2d"));
+          chartInstances[canvas.id] = chartBuilders[canvas.id](
+            canvas.getContext("2d"),
+          );
         }
 
         observer.unobserve(card);
       });
     },
-    { threshold: 0.15 }
+    { threshold: 0.15 },
   );
 
   document.querySelectorAll(".card[data-reveal]").forEach(function (card) {
